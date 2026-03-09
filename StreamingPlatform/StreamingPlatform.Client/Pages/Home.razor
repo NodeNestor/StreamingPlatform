@@ -1,0 +1,378 @@
+﻿@page "/"
+@inject NavigationManager NavigationManager
+
+<div class="min-h-screen ">
+    <AuthorizeView>
+        <Authorized>
+            <!-- Featured Content Banner -->
+            <div class="relative aspect-[21/9] max-h-[85vh] w-full ">
+                <div class="absolute inset-0 bg-gradient-to-r from-gray-900/90 via-gray-900/60 to-transparent">
+                    <div class="absolute bottom-[15%] left-[4%] max-w-[40%]">
+                        <h1 class="text-4xl font-bold mb-3">Featured Title</h1>
+                        <p class="text-lg text-gray-200 mb-6">A compelling description that makes viewers want to watch this content immediately.</p>
+                        <div class="flex space-x-4">
+                            <button class="px-6 py-2 bg-white text-gray-900 hover:bg-white/90 rounded flex items-center">
+                                <i class="fas fa-play mr-2"></i> Play
+                            </button>
+                            <button class="px-6 py-2 bg-gray-500/40 hover:bg-gray-500/60 rounded flex items-center">
+                                <i class="fas fa-info-circle mr-2"></i> More Info
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <!-- Hero Section -->
+            <div class="relative h-[calc(100vh-4rem)] w-full ">
+                <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/80 to-gray-900/30">
+                    <div class="h-full flex items-center">
+                        <div class="container mx-auto px-8 md:px-12">
+                            <div class="max-w-3xl space-y-8">
+                                <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight">
+                                    Watch AI-Generated
+                                    <span class="text-blue-400">Anime</span>
+                                    <br />Anywhere
+                                </h1>
+                                <p class="text-xl md:text-2xl text-gray-300 leading-relaxed">
+                                    Experience the future of animation with our AI-powered platform.
+                                    Create, watch, and share unique anime content.
+                                </p>
+                                <div class="space-y-6">
+                                    <p class="text-lg text-gray-400">Stream unlimited anime. No commitments, cancel anytime.</p>
+                                    <button @onclick="StartFreeTrial"
+                                            class="px-8 py-4 bg-blue-500 hover:bg-blue-600 rounded text-xl font-semibold transition-colors">
+                                        Start Your Free Trial
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <!-- Content Rows -->
+    <div class="relative space-y-[8vh] z-10 -mt-[20vh]">
+        <!-- Trending Now -->
+        <section class="pl-[4%] pr-[4%]">
+            <h2 class="text-xl font-semibold mb-[2vh]">Trending Now</h2>
+            <div class="relative">
+                <div class="flex gap-[1%] overflow-x-auto scrollbar-hide pb-[2vh]">
+                    @foreach (var item in GetTrendingContent())
+                    {
+                        <div class="flex-none w-[calc(90vw/6)] md:w-[calc(90vw/7)] lg:w-[calc(90vw/8)] relative group">
+                            <div class="aspect-[2/3] bg-gray-800/80 rounded-sm overflow-hidden shadow-lg group-hover:ring-2 ring-blue-400/50 transition-all">
+                                <div class="absolute inset-0 bg-gradient-to-t from-gray-900 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end">
+                                    <div class="p-[5%] w-full">
+                                        <div class="space-y-1">
+                                            <h3 class="font-medium text-sm line-clamp-1">@item.Title</h3>
+                                            <p class="text-xs text-gray-400">@item.Year</p>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-blue-400">★ @item.Rating</span>
+                                                <span class="text-xs text-gray-400">@item.Genre</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <!-- Popular in AI Originals -->
+        <section class="pl-[4%] pr-[4%]">
+            <h2 class="text-xl font-semibold mb-[2vh]">Popular in AI Originals</h2>
+            <div class="relative">
+                <div class="flex gap-[1%] overflow-x-auto scrollbar-hide pb-[2vh]">
+                    @foreach (var item in GetPopularAIContent())
+                    {
+                        <div class="flex-none w-[calc(90vw/6)] md:w-[calc(90vw/7)] lg:w-[calc(90vw/8)] relative group">
+                            <div class="aspect-[2/3] bg-gray-800/80 rounded-sm overflow-hidden shadow-lg group-hover:ring-2 ring-blue-400/50 transition-all">
+                                <div class="absolute inset-0 bg-gradient-to-t from-gray-900 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end">
+                                    <div class="p-[5%] w-full">
+                                        <div class="space-y-1">
+                                            <h3 class="font-medium text-sm line-clamp-1">@item.Title</h3>
+                                            <p class="text-xs text-gray-400">@item.Year</p>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-blue-400">★ @item.Rating</span>
+                                                <span class="text-xs text-gray-400">@item.Genre</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <!-- Continue Watching -->
+        <AuthorizeView>
+            <Authorized>
+                <section class="pl-[4%] pr-[4%]">
+                    <h2 class="text-xl font-semibold mb-[2vh]">Continue Watching</h2>
+                    <div class="relative">
+                        <div class="flex gap-[1%] overflow-x-auto scrollbar-hide pb-[2vh]">
+                            @foreach (var item in GetContinueWatchingContent())
+                            {
+                                <div class="flex-none w-[calc(90vw/6)] md:w-[calc(90vw/7)] lg:w-[calc(90vw/8)] relative group">
+                                    <div class="aspect-[2/3] bg-gray-800/80 rounded-sm overflow-hidden shadow-lg group-hover:ring-2 ring-blue-400/50 transition-all">
+                                        <div class="absolute bottom-0 left-0 right-0 h-1 bg-gray-700">
+                                            <div class="h-full bg-red-600" style="width: @(item.Progress)%"></div>
+                                        </div>
+                                        <div class="absolute inset-0 bg-gradient-to-t from-gray-900 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end">
+                                            <div class="p-[5%] w-full">
+                                                <div class="space-y-1">
+                                                    <h3 class="font-medium text-sm line-clamp-1">@item.Title</h3>
+                                                    <p class="text-xs text-gray-400">@item.EpisodeInfo</p>
+                                                    <div class="flex items-center justify-between">
+                                                        <span class="text-xs text-blue-400">★ @item.Rating</span>
+                                                        <span class="text-xs text-gray-400">@item.Genre</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </section>
+            </Authorized>
+        </AuthorizeView>
+    </div>
+</div>
+
+<style>
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+@code {
+    [Inject]
+    private NavigationManager Nav { get; set; } = default!;
+
+    private bool IsUserOnAuthPage()
+    {
+        var currentUrl = Nav.Uri.ToLower();
+        return currentUrl.Contains("/account/login") || currentUrl.Contains("/account/register");
+    }
+
+    private void StartFreeTrial()
+    {
+        NavigationManager.NavigateTo("Account/register");
+    }
+
+    private IEnumerable<ContentItem> GetTrendingContent()
+    {
+        return new List<ContentItem>
+        {
+            new() { 
+                Title = "The Last Samurai", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Action",
+                Rating = "9.2",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Cyber Ghost", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Sci-Fi",
+                Rating = "8.9",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Spirit Walker", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Fantasy",
+                Rating = "9.0",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Love in Tokyo", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Romance",
+                Rating = "8.7",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Neo Warriors", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Action",
+                Rating = "9.1",
+                Year = "2024"
+            },
+            new() { 
+                Title = "School Days Plus", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Comedy",
+                Rating = "8.8",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Dark Prophecy", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Mystery",
+                Rating = "9.3",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Mecha Rising", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Mecha",
+                Rating = "8.9",
+                Year = "2024"
+            }
+        };
+    }
+
+    private IEnumerable<ContentItem> GetPopularAIContent()
+    {
+        return new List<ContentItem>
+        {
+            new() { 
+                Title = "AI Dreams", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Sci-Fi",
+                Rating = "9.4",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Digital Love", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Romance",
+                Rating = "8.8",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Neural Knights", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Action",
+                Rating = "9.2",
+                Year = "2024"
+            },
+            new() { 
+                Title = "AI Academy", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Comedy",
+                Rating = "8.7",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Synthetic Souls", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Drama",
+                Rating = "9.5",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Machine Heart", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Romance",
+                Rating = "9.0",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Code Warriors", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Action",
+                Rating = "9.1",
+                Year = "2024"
+            },
+            new() { 
+                Title = "Binary Dreams", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Fantasy",
+                Rating = "8.9",
+                Year = "2024"
+            }
+        };
+    }
+
+    private IEnumerable<ContentItemWithProgress> GetContinueWatchingContent()
+    {
+        return new List<ContentItemWithProgress>
+        {
+            new() { 
+                Title = "AI Dreams", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Sci-Fi", 
+                Progress = 45,
+                Rating = "9.2",
+                Year = "2024",
+                EpisodeInfo = "S1:E5"
+            },
+            new() { 
+                Title = "Digital Love", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Romance", 
+                Progress = 75,
+                Rating = "8.8",
+                Year = "2024",
+                EpisodeInfo = "S1:E8"
+            },
+            new() { 
+                Title = "Neural Knights", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Action", 
+                Progress = 20,
+                Rating = "9.0",
+                Year = "2024",
+                EpisodeInfo = "S1:E2"
+            },
+            new() { 
+                Title = "AI Academy", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Comedy", 
+                Progress = 90,
+                Rating = "8.7",
+                Year = "2024",
+                EpisodeInfo = "S1:E10"
+            },
+            new() { 
+                Title = "Synthetic Souls", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Drama", 
+                Progress = 60,
+                Rating = "9.1",
+                Year = "2024",
+                EpisodeInfo = "S1:E6"
+            },
+            new() { 
+                Title = "Machine Heart", 
+                ImageUrl = "/api/placeholder/300/450", 
+                Genre = "Romance", 
+                Progress = 30,
+                Rating = "8.9",
+                Year = "2024",
+                EpisodeInfo = "S1:E3"
+            }
+        };
+    }
+
+    private class ContentItem
+    {
+        public string Title { get; set; } = "";
+        public string ImageUrl { get; set; } = "";
+        public string Genre { get; set; } = "";
+        public string Rating { get; set; } = "";
+        public string Year { get; set; } = "";
+    }
+
+    private class ContentItemWithProgress : ContentItem
+    {
+        public int Progress { get; set; }
+        public string EpisodeInfo { get; set; } = "";
+    }
+}

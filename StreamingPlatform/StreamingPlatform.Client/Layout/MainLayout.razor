@@ -1,0 +1,250 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JSRuntime
+
+@{
+    var currentPath = NavigationManager.Uri.ToLower();
+    var isAuthPage = currentPath.Contains("/account/login") || currentPath.Contains("/account/register");
+}
+
+<div class="min-h-screen bg-gray-900 text-white" @onclick="HandleOutsideClick">
+    <nav class="relative flex items-center justify-between px-4 h-16 bg-gray-800/90 backdrop-blur-sm sticky top-0 z-50">
+        <div class="flex items-center space-x-4 h-full">
+            <NavLink href="" class="text-2xl font-bold text-blue-400 hover:text-blue-300">AniStream</NavLink>
+
+            @if (!isAuthPage)
+            {
+                <div class="browse-menu relative h-full flex items-center">
+                    <button @onclick:stopPropagation="true"
+                            @onclick="ToggleBrowseMenu"
+                            class="flex items-center space-x-1 hover:text-blue-400 px-4 h-full">
+                        <span>Browse</span>
+                        <i class="fas fa-chevron-down text-xs @(_isBrowseOpen ? "rotate-180" : "")"></i>
+                    </button>
+                    @if (_isBrowseOpen)
+                    {
+                        <div @onclick:stopPropagation="false" class="absolute top-full left-0 mt-1 w-[800px] bg-gray-800/95 backdrop-blur-sm rounded-md shadow-lg z-50 p-6">
+                            <div class="grid grid-cols-4 gap-8">
+                                <!-- Featured Section -->
+                                <div class="space-y-3">
+                                    <h3 class="text-gray-400 text-sm font-semibold mb-4">FEATURED</h3>
+                                    <NavLink href="browse?view=popular" class="block text-white hover:text-blue-400">Popular</NavLink>
+                                    <NavLink href="browse?view=new" class="block text-white hover:text-blue-400">New Releases</NavLink>
+                                    <NavLink href="browse?view=trending" class="block text-white hover:text-blue-400">Trending</NavLink>
+                                    <NavLink href="browse?view=originals" class="block text-white hover:text-blue-400">AI Originals</NavLink>
+                                    <NavLink href="browse?view=community" class="block text-white hover:text-blue-400">Community Created</NavLink>
+                                </div>
+
+                                <!-- Genres Section -->
+                                <div class="space-y-3">
+                                    <h3 class="text-gray-400 text-sm font-semibold mb-4">GENRES</h3>
+                                    <NavLink href="browse?genre=action" class="block text-white hover:text-blue-400">Action</NavLink>
+                                    <NavLink href="browse?genre=adventure" class="block text-white hover:text-blue-400">Adventure</NavLink>
+                                    <NavLink href="browse?genre=comedy" class="block text-white hover:text-blue-400">Comedy</NavLink>
+                                    <NavLink href="browse?genre=drama" class="block text-white hover:text-blue-400">Drama</NavLink>
+                                    <NavLink href="browse?genre=fantasy" class="block text-white hover:text-blue-400">Fantasy</NavLink>
+                                </div>
+
+                                <!-- More Genres -->
+                                <div class="space-y-3">
+                                    <h3 class="text-gray-400 text-sm font-semibold mb-4">MORE GENRES</h3>
+                                    <NavLink href="browse?genre=romance" class="block text-white hover:text-blue-400">Romance</NavLink>
+                                    <NavLink href="browse?genre=scifi" class="block text-white hover:text-blue-400">Sci-Fi</NavLink>
+                                    <NavLink href="browse?genre=slice" class="block text-white hover:text-blue-400">Slice of Life</NavLink>
+                                    <NavLink href="browse?genre=supernatural" class="block text-white hover:text-blue-400">Supernatural</NavLink>
+                                    <NavLink href="browse?genre=thriller" class="block text-white hover:text-blue-400">Thriller</NavLink>
+                                </div>
+
+                                <!-- Special Categories -->
+                                <div class="space-y-3">
+                                    <h3 class="text-gray-400 text-sm font-semibold mb-4">SPECIAL</h3>
+                                    <NavLink href="browse?view=experiments" class="block text-white hover:text-blue-400">AI Experiments</NavLink>
+                                    <NavLink href="browse?view=calendar" class="block text-white hover:text-blue-400">Release Calendar</NavLink>
+                                    <NavLink href="browse?view=community-picks" class="block text-white hover:text-blue-400">Community Picks</NavLink>
+                                    <NavLink href="browse?view=most-generated" class="block text-white hover:text-blue-400">Most Generated</NavLink>
+                                    <NavLink href="browse?view=awards" class="block text-white hover:text-blue-400">Award Winners</NavLink>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <AuthorizeView>
+                    <Authorized>
+                        <div class="hidden md:flex space-x-6 h-full items-center">
+                            <NavLink href="mylibrary" class="hover:text-blue-400">My Library</NavLink>
+                            <NavLink href="create" class="hover:text-blue-400">Create</NavLink>
+                        </div>
+                    </Authorized>
+                </AuthorizeView>
+            }
+        </div>
+
+        <div class="flex items-center space-x-4 h-full">
+            @if (!isAuthPage)
+            {
+                <div class="search-container relative h-full flex items-center">
+                    @if (_isSearchOpen)
+                    {
+                        <div @onclick:stopPropagation="true" class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center bg-gray-700 rounded-md">
+                            <input @ref="_searchInput"
+                                   type="text"
+                                   placeholder="Search anime..."
+                                   class="w-64 px-4 py-2 bg-transparent focus:outline-none text-white"
+                                   @bind="_searchText"
+                                   @bind:event="oninput"
+                                   @onkeyup="HandleSearchKeyPress" />
+                            <button @onclick="ClearSearch"
+                                    class="p-2 hover:text-blue-400">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <button @onclick="() => _isSearchOpen = true"
+                                class="p-2 hover:text-blue-400">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    }
+                </div>
+
+                <AuthorizeView>
+                    <Authorized>
+                        <button class="relative hover:text-blue-400 h-full flex items-center">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 rounded-full w-2 h-2"></span>
+                        </button>
+                    </Authorized>
+                </AuthorizeView>
+            }
+
+            <AuthorizeView>
+                <Authorized>
+                    <div @onclick:stopPropagation="true"
+                         @onclick="() => _isProfileOpen = !_isProfileOpen"
+                         class="relative cursor-pointer h-full flex items-center">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-sm font-medium">@context.User.Identity?.Name?.Substring(0, 1).ToUpper()</span>
+                        </div>
+                        @if (_isProfileOpen)
+                        {
+                            <div class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-md shadow-lg py-1">
+                                <NavLink href="profile" class="block px-4 py-2 hover:bg-gray-700">Profile</NavLink>
+                                <NavLink href="settings" class="block px-4 py-2 hover:bg-gray-700">Settings</NavLink>
+                                <button @onclick="SignOut" class="w-full text-left px-4 py-2 hover:bg-gray-700">Sign Out</button>
+                            </div>
+                        }
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <NavLink href="Account/login"
+                             class=@($"h-10 flex items-center px-4 text-sm font-medium hover:text-blue-400 {(currentPath.Contains("/account/login") ? "text-blue-400" : "")}")>
+                        Login
+                    </NavLink>
+                    <NavLink href="Account/register"
+                             class=@($"h-10 flex items-center px-4 text-sm font-medium bg-blue-500 rounded-md hover:bg-blue-600 transition-colors {(currentPath.Contains("/account/register") ? "bg-blue-600" : "")}")>
+                        Start Free Trial
+                    </NavLink>
+                </NotAuthorized>
+            </AuthorizeView>
+
+            @if (!isAuthPage)
+            {
+                <AuthorizeView>
+                    <Authorized>
+                        <button class="md:hidden h-full flex items-center" @onclick="() => _isMobileMenuOpen = !_isMobileMenuOpen">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                    </Authorized>
+                </AuthorizeView>
+            }
+        </div>
+    </nav>
+
+    @if (_isMobileMenuOpen && !isAuthPage)
+    {
+        <div class="md:hidden bg-gray-800 p-4">
+            <div class="space-y-4">
+                <NavLink href="" class="block hover:text-blue-400">Browse</NavLink>
+                <AuthorizeView>
+                    <Authorized>
+                        <NavLink href="mylibrary" class="block hover:text-blue-400">My Library</NavLink>
+                        <NavLink href="create" class="block hover:text-blue-400">Create</NavLink>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
+        </div>
+    }
+
+    <main>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    private bool _isSearchOpen;
+    private bool _isMobileMenuOpen;
+    private bool _isBrowseOpen;
+    private bool _isProfileOpen;
+    private string _searchText = "";
+    private ElementReference _searchInput;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_isSearchOpen)
+        {
+            await _searchInput.FocusAsync();
+        }
+    }
+
+    private void HandleOutsideClick()
+    {
+        _isBrowseOpen = false;
+        _isProfileOpen = false;
+    }
+
+    private void ToggleBrowseMenu()
+    {
+        _isBrowseOpen = !_isBrowseOpen;
+        _isProfileOpen = false; // Close profile menu when opening browse
+    }
+
+    private async Task HandleSearchKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(_searchText))
+        {
+            await PerformSearch();
+        }
+    }
+
+    private async Task PerformSearch()
+    {
+        if (!string.IsNullOrWhiteSpace(_searchText))
+        {
+            NavigationManager.NavigateTo($"browse?search={Uri.EscapeDataString(_searchText.Trim())}");
+            _isSearchOpen = false;
+            _searchText = "";
+        }
+    }
+
+    private void ClearSearch()
+    {
+        _isSearchOpen = false;
+        _searchText = "";
+    }
+
+    private async Task SignOut()
+    {
+        NavigationManager.NavigateTo("/logout", true);
+    }
+}

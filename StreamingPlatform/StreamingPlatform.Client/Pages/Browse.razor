@@ -1,0 +1,179 @@
+﻿@page "/browse"
+@inject NavigationManager NavigationManager
+
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-white">
+            @GetPageTitle()
+        </h1>
+
+        <!-- Filter/Sort Controls -->
+        <div class="flex space-x-4">
+            <select @bind="SortBy" class="bg-gray-800 rounded-md px-3 py-2 text-white border border-gray-700">
+                <option value="newest">Newest First</option>
+                <option value="popular">Most Popular</option>
+                <option value="rating">Highest Rated</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Active Filters Display -->
+    @if (HasActiveFilters())
+    {
+        <div class="flex flex-wrap gap-2">
+            @if (!string.IsNullOrEmpty(Genre))
+            {
+                <div class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full flex items-center">
+                    <span>Genre: @Genre</span>
+                    <button @onclick="@(() => ClearFilter("genre"))" class="ml-2 hover:text-blue-300">×</button>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(SearchQuery))
+            {
+                <div class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full flex items-center">
+                    <span>Search: @SearchQuery</span>
+                    <button @onclick="@(() => ClearFilter("search"))" class="ml-2 hover:text-blue-300">×</button>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(View))
+            {
+                <div class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full flex items-center">
+                    <span>View: @View</span>
+                    <button @onclick="@(() => ClearFilter("view"))" class="ml-2 hover:text-blue-300">×</button>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Content Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        @if (IsLoading)
+        {
+            @for (int i = 0; i < 10; i++)
+            {
+                <div class="animate-pulse">
+                    <div class="bg-gray-800 rounded-lg aspect-[2/3]"></div>
+                    <div class="mt-2 bg-gray-800 h-4 rounded w-3/4"></div>
+                </div>
+            }
+        }
+        else
+        {
+            @foreach (var item in FilteredContent)
+            {
+                <div class="group relative">
+                    <div class="aspect-[2/3] bg-gray-800 rounded-lg overflow-hidden">
+                        <img src="@item.ImageUrl" alt="@item.Title" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="font-medium group-hover:text-blue-400">@item.Title</h3>
+                        <p class="text-sm text-gray-400">@item.Description</p>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "view")]
+    public string? View { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "genre")]
+    public string? Genre { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "search")]
+    public string? SearchQuery { get; set; }
+
+    private string SortBy { get; set; } = "newest";
+    private bool IsLoading { get; set; } = true;
+    private List<ContentItem> FilteredContent { get; set; } = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsLoading = true;
+        await LoadContent();
+        IsLoading = false;
+    }
+
+    private string GetPageTitle()
+    {
+        if (!string.IsNullOrEmpty(SearchQuery))
+            return $"Search Results for \"{SearchQuery}\"";
+        if (!string.IsNullOrEmpty(Genre))
+            return $"{Genre} Anime";
+        return View?.ToLower() switch
+        {
+            "popular" => "Popular Now",
+            "new" => "New Releases",
+            "trending" => "Trending",
+            "originals" => "AI Originals",
+            "community" => "Community Created",
+            "experiments" => "AI Experiments",
+            "calendar" => "Release Calendar",
+            "community-picks" => "Community Picks",
+            "most-generated" => "Most Generated",
+            "awards" => "Award Winners",
+            _ => "Browse All"
+        };
+    }
+
+    private bool HasActiveFilters() =>
+        !string.IsNullOrEmpty(Genre) ||
+        !string.IsNullOrEmpty(SearchQuery) ||
+        !string.IsNullOrEmpty(View);
+
+    private void ClearFilter(string filterType)
+    {
+        var parameters = new Dictionary<string, object?>();
+
+        if (filterType != "view" && !string.IsNullOrEmpty(View))
+            parameters["view"] = View;
+        if (filterType != "genre" && !string.IsNullOrEmpty(Genre))
+            parameters["genre"] = Genre;
+        if (filterType != "search" && !string.IsNullOrEmpty(SearchQuery))
+            parameters["search"] = SearchQuery;
+
+        NavigationManager.NavigateTo(
+            NavigationManager.GetUriWithQueryParameters("browse", parameters)
+        );
+    }
+
+    private async Task LoadContent()
+    {
+        // TODO: Replace with actual API call to fetch content based on filters
+        await Task.Delay(00); // Simulate API call
+
+        // This is just sample data - replace with actual data from your API
+        FilteredContent = new List<ContentItem>
+        {
+            new() {
+                Title = "Sample Anime 1",
+                ImageUrl = "/api/placeholder/300/450",
+                Description = "Action, Adventure • 2024"
+            },
+            new() {
+                Title = "Sample Anime 2",
+                ImageUrl = "/api/placeholder/300/450",
+                Description = "Comedy, Drama • 2024"
+            },
+            new() {
+                Title = "Sample Anime 3",
+                ImageUrl = "/api/placeholder/300/450",
+                Description = "Fantasy, Romance • 2024"
+            },
+            // Add more sample items as needed
+        };
+    }
+
+    private class ContentItem
+    {
+        public string Title { get; set; } = "";
+        public string ImageUrl { get; set; } = "";
+        public string Description { get; set; } = "";
+    }
+}
